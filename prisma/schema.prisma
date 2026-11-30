@@ -32,6 +32,11 @@ enum MatchStatus {
   CANCELLED
 }
 
+enum Role {
+  CLIENT
+  SHOP
+}
+
 // ─────────────────────────────────────────────
 // Cuenta
 // ─────────────────────────────────────────────
@@ -42,9 +47,11 @@ model User {
   username     String   @unique
   passwordHash String
   elo          Int      @default(1000)
+  role         Role     @default(CLIENT)
   createdAt    DateTime @default(now())
 
   collection  CollectionItem[]
+  shop        Shop?
   matchesAsP1 Match[]          @relation("Player1")
   matchesAsP2 Match[]          @relation("Player2")
   matchesWon  Match[]          @relation("Winner")
@@ -95,6 +102,7 @@ model CollectionItem {
 
 model Shop {
   id             Int      @id @default(autoincrement())
+  userId         Int      @unique
   name           String
   city           String
   address        String?
@@ -105,6 +113,7 @@ model Shop {
   createdAt      DateTime @default(now())
 
   offers Offer[]
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // Carta que vende una tienda asociada

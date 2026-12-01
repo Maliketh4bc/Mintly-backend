@@ -1,8 +1,7 @@
 import { prisma } from '../../config/db.js';
 
 // Campos que se devuelven de un usuario: nunca el passwordHash
-const userSelect = { id: true, email: true, username: true, elo: true, createdAt: true };
-
+const userSelect = { id: true, email: true, username: true, elo: true, role: true, createdAt: true };
 export async function listUsers() {
   return prisma.user.findMany({
     select: userSelect,

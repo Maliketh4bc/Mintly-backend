@@ -7,6 +7,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import cardsRoutes from './modules/cards/cards.routes.js';
 import collectionRoutes from './modules/collection/collection.routes.js';
+import shopsRoutes from './modules/shops/shops.routes.js';
 
 
 const app = express();
@@ -22,6 +23,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/cards', cardsRoutes);
 app.use('/api/collection', collectionRoutes);
+app.use('/api/shops', shopsRoutes);
 
 
 app.use(errorHandler);

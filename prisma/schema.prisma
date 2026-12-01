@@ -108,6 +108,8 @@ model Shop {
   address        String?
   website        String?
   email          String?
+  phone          String?
+  openingHours   String?
   commissionRate Decimal  @default(0.05) @db.Decimal(4, 3)
   active         Boolean  @default(true)
   createdAt      DateTime @default(now())

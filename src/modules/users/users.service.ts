@@ -25,6 +25,14 @@ export async function updateUser(id: number, data: { email?: string; username?: 
   });
 }
 
+export async function updateProfile(userId: number, data: { email?: string; username?: string }) {
+  return prisma.user.update({
+    where: { id: userId },
+    data,
+    select: userSelect,
+  });
+}
+
 export async function deleteUser(id: number) {
   return prisma.user.delete({ where: { id } });
 }
@@ -57,6 +65,7 @@ export async function changePassword(userId: number, currentPassword: string, ne
     where: { id: userId },
     data: { passwordHash: newHash },
   });
+  
 
   return { message: 'Contraseña actualizada correctamente' };
 }

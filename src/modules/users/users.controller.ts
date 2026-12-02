@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
-import { listUsers, findUserById, updateUser, deleteUser, changePassword } from './users.service.js';
+import { listUsers, findUserById, updateUser, deleteUser, changePassword, updateProfile } from './users.service.js';
+
 
 export async function listUsersCtrl(_req: Request, res: Response) {
   try {
@@ -41,6 +42,22 @@ export async function meCtrl(req: Request, res: Response) {
 
     res.json(user);
   } catch (error: any) {
+    res.status(500).json({ message: error.message });
+  }
+}
+
+export async function updateProfileCtrl(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
+
+    const user = await updateProfile(req.user.sub, req.body);
+    res.json(user);
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      return res.status(409).json({ message: 'El email o el nombre de usuario ya están en uso' });
+    }
     res.status(500).json({ message: error.message });
   }
 }

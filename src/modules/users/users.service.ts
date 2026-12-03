@@ -1,14 +1,25 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../../config/db.js';
 import { env } from '../../config/env.js';
+import { getSkipTake, buildPage } from '../../utils/pagination.js';
+
 
 const userSelect = { id: true, email: true, username: true, elo: true, role: true, createdAt: true };
-export async function listUsers() {
-  return prisma.user.findMany({
+export async function listUsers(page: number, limit: number) {
+  const { skip, take } = getSkipTake(page, limit);
+
+  const users = await prisma.user.findMany({
     select: userSelect,
     orderBy: { id: 'asc' },
+    skip,
+    take,
   });
+
+  const total = await prisma.user.count();
+
+  return buildPage(users, total, page, limit);
 }
+
 
 export async function findUserById(id: number) {
   return prisma.user.findUnique({

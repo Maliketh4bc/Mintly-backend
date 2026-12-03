@@ -1,7 +1,8 @@
 import type { Request, Response } from 'express';
 import { listCollection, addItem, updateItem, deleteItem } from './collection.service.js';
+import { paginationSchema } from '../../utils/pagination.js';
 
-type CollectionItemRow = Awaited<ReturnType<typeof listCollection>>[number];
+type CollectionItemRow = Awaited<ReturnType<typeof listCollection>>['data'][number];
 
 export function toCollectionItemResponse(item: CollectionItemRow) {
   return {
@@ -16,8 +17,16 @@ export async function listCollectionCtrl(req: Request, res: Response) {
       return res.status(401).json({ message: 'No autorizado' });
     }
 
-    const items = await listCollection(req.user.sub);
-    res.json(items.map(toCollectionItemResponse));
+    const pagination = paginationSchema.safeParse({
+      page: Number(req.query.page ?? 1),
+      limit: Number(req.query.limit ?? 20),
+    });
+    if (!pagination.success) {
+      return res.status(400).json({ errors: pagination.error.flatten() });
+    }
+
+    const result = await listCollection(req.user.sub, pagination.data.page, pagination.data.limit);
+    res.json({ ...result, data: result.data.map(toCollectionItemResponse) });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }

@@ -1,6 +1,7 @@
+import bcrypt from 'bcrypt';
 import { prisma } from '../../config/db.js';
+import { env } from '../../config/env.js';
 
-// Campos que se devuelven de un usuario: nunca el passwordHash
 const userSelect = { id: true, email: true, username: true, elo: true, role: true, createdAt: true };
 export async function listUsers() {
   return prisma.user.findMany({
@@ -24,6 +25,14 @@ export async function updateUser(id: number, data: { email?: string; username?: 
   });
 }
 
+export async function updateProfile(userId: number, data: { email?: string; username?: string }) {
+  return prisma.user.update({
+    where: { id: userId },
+    data,
+    select: userSelect,
+  });
+}
+
 export async function deleteUser(id: number) {
   return prisma.user.delete({ where: { id } });
 }
@@ -37,4 +46,26 @@ export async function createUser(email: string, username: string, passwordHash: 
 
 export async function findUserByEmail(email: string) {
   return prisma.user.findUnique({ where: { email } });
+}
+
+export async function changePassword(userId: number, currentPassword: string, newPassword: string) {
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user) {
+    throw new Error('Usuario no encontrado');
+  }
+
+  const ok = await bcrypt.compare(currentPassword, user.passwordHash);
+  if (!ok) {
+    throw new Error('Contraseña actual incorrecta');
+  }
+
+  const newHash = await bcrypt.hash(newPassword, env.BCRYPT_SALT_ROUNDS);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { passwordHash: newHash },
+  });
+  
+
+  return { message: 'Contraseña actualizada correctamente' };
 }

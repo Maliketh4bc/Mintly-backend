@@ -1,0 +1,466 @@
+
+tags:
+  - name: Cards
+    description: Catálogo de cartas Pokémon importado de TCGdex (público)
+  - name: Collection
+    description: Colección de cartas del usuario de la sesión
+  - name: Shops
+    description: Tiendas asociadas. Las rutas /me son solo para cuentas de tienda
+  - name: Offers
+    description: Ofertas de las tiendas. Las rutas /api/shops/me/offers son de la tienda de la sesión
+  - name: Reservations
+    description: Reservar en una tienda y recoger allí con un código
+
+components:
+  parameters:
+    PageParam:
+      name: page
+      in: query
+      required: false
+      description: Número de página, desde 1
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    LimitParam:
+      name: limit
+      in: query
+      required: false
+      description: Elementos por página, entre 1 y 50
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 50
+        default: 20
+    IdParam:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+
+  responses:
+    Unauthorized:
+      description: Sin token, o token inválido o caducado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: El token es válido, pero la cuenta no es de tienda
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: No existe, o no es del usuario o de la tienda de la sesión
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ValidationFailed:
+      description: Datos de entrada inválidos (Zod), o un id que no es un número
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - $ref: '#/components/schemas/ValidationError'
+              - $ref: '#/components/schemas/Error'
+
+  schemas:
+    ValidationError:
+      type: object
+      description: 'Error de Zod: un mensaje por cada campo que no pasa la validación'
+      properties:
+        errors:
+          type: object
+          properties:
+            formErrors:
+              type: array
+              items:
+                type: string
+            fieldErrors:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+              example:
+                quantity: ['La cantidad mínima es 1']
+
+    PageMeta:
+      type: object
+      description: Metadatos que llevan todos los listados paginados
+      properties:
+        page:
+          type: integer
+          example: 1
+        limit:
+          type: integer
+          example: 20
+        total:
+          type: integer
+          description: Elementos que hay en total, contando todas las páginas
+          example: 57
+
+    CardCondition:
+      type: string
+      description: Estado físico de la carta, de mejor a peor
+      enum: [MINT, NEAR_MINT, EXCELLENT, GOOD, PLAYED, POOR]
+      example: NEAR_MINT
+
+    Card:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 57
+        externalId:
+          type: string
+          description: Id de la carta en TCGdex
+          example: swsh3-20
+        name:
+          type: string
+          example: Charizard VMAX
+        setName:
+          type: string
+          example: Darkness Ablaze
+        number:
+          type: string
+          example: '20'
+        rarity:
+          type: string
+          nullable: true
+          example: Holo Rare VMAX
+        imageUrl:
+          type: string
+          nullable: true
+          example: https://assets.tcgdex.net/en/swsh/swsh3/20/high.png
+        marketPrice:
+          type: number
+          nullable: true
+          description: Precio de Cardmarket en euros. null si no tiene precio
+          example: 26.71
+        priceUpdatedAt:
+          type: string
+          format: date-time
+          nullable: true
+    CardsPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Card'
+        - $ref: '#/components/schemas/PageMeta'
+
+    CollectionItem:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Id del elemento de la colección (no el de la carta). Es el que usan PATCH y DELETE
+          example: 3
+        quantity:
+          type: integer
+          example: 2
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+        addedAt:
+          type: string
+          format: date-time
+        card:
+          $ref: '#/components/schemas/Card'
+    CollectionPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/CollectionItem'
+        - $ref: '#/components/schemas/PageMeta'
+    AddCollectionItemInput:
+      type: object
+      required: [cardId, quantity, condition]
+      properties:
+        cardId:
+          type: integer
+          minimum: 1
+          example: 57
+        quantity:
+          type: integer
+          minimum: 1
+          example: 1
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+    UpdateCollectionItemInput:
+      type: object
+      properties:
+        quantity:
+          type: integer
+          minimum: 1
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+
+    PublicShop:
+      type: object
+      description: Lo que ve cualquiera de una tienda
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Tienda de Prueba TCG
+        city:
+          type: string
+          example: Málaga
+        address:
+          type: string
+          nullable: true
+          example: Calle Larios 1
+        phone:
+          type: string
+          nullable: true
+          example: +34 952 123 456
+        openingHours:
+          type: string
+          nullable: true
+          example: L-S 10:00-14:00 y 17:00-21:00
+        website:
+          type: string
+          nullable: true
+    MyShop:
+      description: Lo que ve una tienda de sí misma (sin userId ni la comisión)
+      allOf:
+        - $ref: '#/components/schemas/PublicShop'
+        - type: object
+          properties:
+            email:
+              type: string
+              format: email
+              nullable: true
+    ShopsPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/PublicShop'
+        - $ref: '#/components/schemas/PageMeta'
+    UpdateShopInput:
+      type: object
+      description: Todos opcionales. Los campos que no están aquí (commissionRate, active, userId) se ignoran
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 80
+        address:
+          type: string
+          minLength: 1
+        city:
+          type: string
+          minLength: 1
+        openingHours:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          pattern: '^\+?[0-9 .-]{9,15}$'
+        email:
+          type: string
+          format: email
+        website:
+          type: string
+          format: uri
+
+    Offer:
+      type: object
+      description: Oferta pública, con su carta y su tienda
+      properties:
+        id:
+          type: integer
+          example: 12
+        price:
+          type: number
+          example: 27.5
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+        availableStock:
+          type: integer
+          description: Unidades menos las reservadas en reservas activas sin caducar
+          example: 2
+        card:
+          $ref: '#/components/schemas/Card'
+        shop:
+          $ref: '#/components/schemas/PublicShop'
+    OffersPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Offer'
+        - $ref: '#/components/schemas/PageMeta'
+    ShopOffer:
+      type: object
+      description: Oferta vista por la tienda que la publica
+      properties:
+        id:
+          type: integer
+        price:
+          type: number
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+        stock:
+          type: integer
+          description: Unidades totales
+        reservedUnits:
+          type: integer
+          description: Unidades en reservas activas sin caducar
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        card:
+          $ref: '#/components/schemas/Card'
+    ShopOffersPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/ShopOffer'
+        - $ref: '#/components/schemas/PageMeta'
+    CreateOfferInput:
+      type: object
+      required: [cardId, price, condition, stock]
+      properties:
+        cardId:
+          type: integer
+          minimum: 1
+        price:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+          example: 27.5
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+        stock:
+          type: integer
+          minimum: 1
+          example: 3
+    UpdateOfferInput:
+      type: object
+      properties:
+        price:
+          type: number
+          exclusiveMinimum: true
+          minimum: 0
+        condition:
+          $ref: '#/components/schemas/CardCondition'
+        stock:
+          type: integer
+          minimum: 0
+          description: No puede ser menor que las unidades reservadas (409)
+        active:
+          type: boolean
+
+    ReservationStatus:
+      type: string
+      description: EXPIRED no se guarda; se calcula al consultar si una ACTIVE tiene más de 48 horas
+      enum: [ACTIVE, PICKED_UP, CANCELLED, EXPIRED]
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 8
+        code:
+          type: string
+          description: Código que el cliente da en la tienda
+          example: MNT-K5N3
+        status:
+          $ref: '#/components/schemas/ReservationStatus'
+        createdAt:
+          type: string
+          format: date-time
+        expiresAt:
+          type: string
+          format: date-time
+          description: createdAt más 48 horas
+        pickedUpAt:
+          type: string
+          format: date-time
+          nullable: true
+        offer:
+          type: object
+          properties:
+            id:
+              type: integer
+            price:
+              type: number
+            condition:
+              $ref: '#/components/schemas/CardCondition'
+            card:
+              $ref: '#/components/schemas/Card'
+            shop:
+              $ref: '#/components/schemas/PublicShop'
+    ShopReservation:
+      description: Reserva vista por la tienda, con el cliente
+      allOf:
+        - $ref: '#/components/schemas/Reservation'
+        - type: object
+          properties:
+            customer:
+              type: object
+              properties:
+                username:
+                  type: string
+                  example: pruebajwt
+    ReservationsPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/Reservation'
+        - $ref: '#/components/schemas/PageMeta'
+    ShopReservationsPage:
+      allOf:
+        - type: object
+          properties:
+            data:
+              type: array
+              items:
+                $ref: '#/components/schemas/ShopReservation'
+        - $ref: '#/components/schemas/PageMeta'
+    CreateReservationInput:
+      type: object
+      required: [offerIds]
+      properties:
+        offerIds:
+          type: array
+          minItems: 1
+          description: Una reserva por cada oferta (una unidad de cada una)
+          items:
+            type: integer
+          example: [12, 15]
+    PickupInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          example: MNT-K5N3

@@ -96,7 +96,7 @@ const options: swaggerJsdoc.Options = {
       { name: 'Users', description: 'Gestión de usuarios y del perfil propio' },
     ],
   },
-  apis: ['./src/modules/**/*.routes.ts'],
+  apis: ['./src/modules/**/*.routes.ts', './src/docs/*.yaml'],
 };
 
 export const swaggerSpec = swaggerJsdoc(options);

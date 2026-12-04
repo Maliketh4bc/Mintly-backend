@@ -1,0 +1,367 @@
+
+paths:
+  /api/collection/demo:
+    get:
+      summary: '[Planificada H7 · MNT-276] Colección del usuario de demo, pública'
+      description: Para el inicio de la web pública. Mismo formato que GET /api/collection, sin token.
+      tags: [Collection]
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        200:
+          description: Una página de la colección de demo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CollectionPage'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+
+  /api/shops:
+    get:
+      summary: '[Planificada H7 · MNT-184] Lista las tiendas activas, pública'
+      tags: [Shops]
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        200:
+          description: Una página de tiendas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopsPage'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+
+  /api/shops/{id}:
+    get:
+      summary: '[Planificada H7 · MNT-184] Una tienda por su id, pública'
+      description: Sus ofertas se piden aparte, paginadas, con GET /api/offers?shopId={id}.
+      tags: [Shops]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        200:
+          description: La tienda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicShop'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        404:
+          $ref: '#/components/responses/NotFound'
+
+  /api/offers:
+    get:
+      summary: '[Planificada H7 · MNT-62] Lista las ofertas activas con su carta y su tienda, pública'
+      tags: [Offers]
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Busca por el nombre de la carta
+          schema:
+            type: string
+            minLength: 1
+        - name: cardId
+          in: query
+          required: false
+          description: Solo las ofertas de esa carta (detalle de carta)
+          schema:
+            type: integer
+        - name: shopId
+          in: query
+          required: false
+          description: Solo las ofertas de esa tienda (detalle de tienda)
+          schema:
+            type: integer
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        200:
+          description: Una página de ofertas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OffersPage'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+
+  /api/offers/{id}:
+    get:
+      summary: '[Planificada H7 · MNT-62] Una oferta por su id, pública'
+      tags: [Offers]
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        200:
+          description: La oferta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Offer'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        404:
+          $ref: '#/components/responses/NotFound'
+
+  /api/shops/me/offers:
+    get:
+      summary: '[Planificada H7 · MNT-251] Ofertas de la tienda de la sesión'
+      tags: [Offers]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        200:
+          description: Una página de sus ofertas, con las unidades reservadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopOffersPage'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+    post:
+      summary: '[Planificada H7 · MNT-252] Crea una oferta en la tienda de la sesión'
+      tags: [Offers]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOfferInput'
+      responses:
+        201:
+          description: Oferta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopOffer'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+
+  /api/shops/me/offers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    patch:
+      summary: '[Planificada H7 · MNT-252] Edita una oferta de la tienda de la sesión'
+      tags: [Offers]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateOfferInput'
+      responses:
+        200:
+          description: Oferta actualizada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopOffer'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        409:
+          description: Las unidades nuevas son menos que las que ya están reservadas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    delete:
+      summary: '[Planificada H7 · MNT-252] Borra una oferta de la tienda de la sesión'
+      tags: [Offers]
+      security:
+        - bearerAuth: []
+      responses:
+        204:
+          description: Oferta borrada, sin contenido
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          $ref: '#/components/responses/NotFound'
+        409:
+          description: La oferta tiene reservas activas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/reservations:
+    post:
+      summary: '[Planificada H8 · MNT-257] Reserva una o varias ofertas'
+      description: Crea una reserva por oferta, cada una con su código. O se crean todas o ninguna.
+      tags: [Reservations]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReservationInput'
+      responses:
+        201:
+          description: Reservas creadas, con su código
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reservation'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        409:
+          description: Alguna oferta no tiene unidades disponibles
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+    get:
+      summary: '[Planificada H8 · MNT-257] Reservas del usuario de la sesión'
+      tags: [Reservations]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReservationStatus'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        200:
+          description: Una página de sus reservas, las más recientes primero
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReservationsPage'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/reservations/{id}/cancel:
+    post:
+      summary: '[Planificada H8 · MNT-257] Cancela una reserva activa del usuario de la sesión'
+      tags: [Reservations]
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/IdParam'
+      responses:
+        200:
+          description: Reserva cancelada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reservation'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        404:
+          $ref: '#/components/responses/NotFound'
+        409:
+          description: La reserva ya no está activa (recogida, cancelada o caducada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /api/shops/me/reservations:
+    get:
+      summary: '[Planificada H8 · MNT-258] Reservas de las ofertas de la tienda de la sesión'
+      tags: [Reservations]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/ReservationStatus'
+        - $ref: '#/components/parameters/PageParam'
+        - $ref: '#/components/parameters/LimitParam'
+      responses:
+        200:
+          description: Una página de reservas, con el cliente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopReservationsPage'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+
+  /api/shops/me/reservations/pickup:
+    post:
+      summary: '[Planificada H8 · MNT-258] Confirma la recogida con el código'
+      tags: [Reservations]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PickupInput'
+      responses:
+        200:
+          description: Reserva recogida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShopReservation'
+        400:
+          $ref: '#/components/responses/ValidationFailed'
+        401:
+          $ref: '#/components/responses/Unauthorized'
+        403:
+          $ref: '#/components/responses/Forbidden'
+        404:
+          description: No hay ninguna reserva con ese código en esta tienda
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        409:
+          description: La reserva ya no está activa (recogida, cancelada o caducada)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'

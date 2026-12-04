@@ -8,6 +8,8 @@ import usersRoutes from './modules/users/users.routes.js';
 import cardsRoutes from './modules/cards/cards.routes.js';
 import collectionRoutes from './modules/collection/collection.routes.js';
 import shopsRoutes from './modules/shops/shops.routes.js';
+import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './config/swagger.js';
 
 
 const app = express();
@@ -18,6 +20,8 @@ app.use(express.json());
 app.use(morgan('dev'));
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);

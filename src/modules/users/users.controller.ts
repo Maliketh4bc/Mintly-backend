@@ -1,15 +1,24 @@
 import type { Request, Response } from 'express';
 import { listUsers, findUserById, updateUser, deleteUser, changePassword, updateProfile } from './users.service.js';
+import { paginationSchema } from '../../utils/pagination.js';
 
-
-export async function listUsersCtrl(_req: Request, res: Response) {
+export async function listUsersCtrl(req: Request, res: Response) {
   try {
-    const users = await listUsers();
-    res.json(users);
+    const pagination = paginationSchema.safeParse({
+      page: Number(req.query.page ?? 1),
+      limit: Number(req.query.limit ?? 20),
+    });
+    if (!pagination.success) {
+      return res.status(400).json({ errors: pagination.error.flatten() });
+    }
+
+    const result = await listUsers(pagination.data.page, pagination.data.limit);
+    res.json(result);
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }
 }
+
 
 export async function getUserCtrl(req: Request, res: Response) {
   try {

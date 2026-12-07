@@ -1,6 +1,8 @@
 import { prisma } from '../../config/db.js';
 import { cardSelect } from '../cards/cards.service.js';
 import type { CardCondition } from '@prisma/client';
+import { getSkipTake, buildPage } from '../../utils/pagination.js';
+
 
 export const collectionItemSelect = {
   id: true,
@@ -10,13 +12,23 @@ export const collectionItemSelect = {
   card: { select: cardSelect },
 };
 
-export async function listCollection(userId: number) {
-  return prisma.collectionItem.findMany({
-    where: { userId },
+export async function listCollection(userId: number, page: number, limit: number) {
+  const { skip, take } = getSkipTake(page, limit);
+  const where = { userId };
+
+  const items = await prisma.collectionItem.findMany({
+    where,
     select: collectionItemSelect,
-    orderBy: { addedAt: 'desc' },
+    orderBy: [{ addedAt: 'desc' }, { id: 'desc' }],
+    skip,
+    take,
   });
+
+  const total = await prisma.collectionItem.count({ where });
+
+  return buildPage(items, total, page, limit);
 }
+
 
 export async function addItem(userId: number, data: { cardId: number; quantity: number; condition: CardCondition }) {
   const existing = await prisma.collectionItem.findFirst({

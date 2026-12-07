@@ -1,7 +1,12 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
+import type { Role } from '@prisma/client';
 import { env } from '../../config/env.js';
 import { createUser, findUserByEmail } from '../users/users.service.js';
+
+function signToken(user: { id: number; email: string; role: Role }) {
+  return jwt.sign({ sub: user.id, email: user.email, role: user.role }, env.JWT_SECRET, { expiresIn: '7d' });
+}
 
 export async function register(email: string, username: string, password: string) {
   const existing = await findUserByEmail(email);
@@ -11,7 +16,7 @@ export async function register(email: string, username: string, password: string
 
   const hash = await bcrypt.hash(password, env.BCRYPT_SALT_ROUNDS);
   const user = await createUser(email, username, hash);
-  const token = jwt.sign({ sub: user.id, email: user.email }, env.JWT_SECRET, { expiresIn: '7d' });
+  const token = signToken(user);
 
   return { user, token };
 }
@@ -27,7 +32,7 @@ export async function login(email: string, password: string) {
     throw new Error('Credenciales inválidas');
   }
 
-  const token = jwt.sign({ sub: user.id, email: user.email }, env.JWT_SECRET, { expiresIn: '7d' });
+  const token = signToken(user);
 
   return {
     user: {
@@ -35,6 +40,7 @@ export async function login(email: string, password: string) {
       email: user.email,
       username: user.username,
       elo: user.elo,
+      role: user.role,
       createdAt: user.createdAt,
     },
     token,

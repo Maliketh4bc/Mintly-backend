@@ -110,7 +110,7 @@ paths:
 
   /api/shops/me/offers:
     get:
-      summary: '[Planificada H7 · MNT-251] Ofertas de la tienda de la sesión'
+      summary: Ofertas de la tienda de la sesión
       tags: [Offers]
       security:
         - bearerAuth: []

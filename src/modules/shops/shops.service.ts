@@ -2,6 +2,7 @@ import { prisma } from '../../config/db.js';
 import type { UpdateShopInput } from './shops.schema.js';
 import type { CardCondition } from '@prisma/client';
 import { cardSelect } from '../cards/cards.service.js';
+import { getSkipTake, buildPage } from '../../utils/pagination.js';
 
 export const shopSelect = {
   id: true,
@@ -39,6 +40,23 @@ export const shopOfferSelect = {
   updatedAt: true,
   card: { select: cardSelect },
 };
+
+export async function listMyOffers(userId: number, page: number, limit: number) {
+  const { skip, take } = getSkipTake(page, limit);
+  const where = { shop: { userId } };
+
+  const offers = await prisma.offer.findMany({
+    where,
+    select: shopOfferSelect,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    skip,
+    take,
+  });
+
+  const total = await prisma.offer.count({ where });
+
+  return buildPage(offers, total, page, limit);
+}
 
 export async function createMyOffer(userId: number, data: { cardId: number; price: number; condition: CardCondition; stock: number }) {
   const shop = await prisma.shop.findUnique({

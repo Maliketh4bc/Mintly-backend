@@ -3,8 +3,7 @@ import { auth } from '../../middleware/auth.js';
 import { requireShop } from '../../middleware/role.js';
 import { validate } from '../../middleware/validate.js';
 import { updateShopSchema } from './shops.schema.js';
-import { getMyShopCtrl, updateMyShopCtrl } from './shops.controller.js';
-
+import { listShopsCtrl, getShopCtrl, getMyShopCtrl, updateMyShopCtrl } from './shops.controller.js';
 const router = Router();
 
 /**
@@ -65,5 +64,46 @@ const router = Router();
  */
 router.get('/me', auth, requireShop, getMyShopCtrl);
 router.patch('/me', auth, requireShop, validate(updateShopSchema), updateMyShopCtrl);
+
+// Las rutas públicas van después de las de /me para que "me" no se lea como un :id
+/**
+ * @swagger
+ * /api/shops:
+ *   get:
+ *     summary: Lista las tiendas activas, pública
+ *     tags: [Shops]
+ *     parameters:
+ *       - $ref: '#/components/parameters/PageParam'
+ *       - $ref: '#/components/parameters/LimitParam'
+ *     responses:
+ *       200:
+ *         description: Una página de tiendas
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ShopsPage'
+ *       400:
+ *         $ref: '#/components/responses/ValidationFailed'
+ * /api/shops/{id}:
+ *   get:
+ *     summary: Una tienda por su id, pública
+ *     description: Sus ofertas se piden aparte, paginadas, con GET /api/offers?shopId={id}.
+ *     tags: [Shops]
+ *     parameters:
+ *       - $ref: '#/components/parameters/IdParam'
+ *     responses:
+ *       200:
+ *         description: La tienda
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PublicShop'
+ *       400:
+ *         $ref: '#/components/responses/ValidationFailed'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.get('/', listShopsCtrl);
+router.get('/:id', getShopCtrl);
 
 export default router;

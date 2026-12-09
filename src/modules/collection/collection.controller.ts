@@ -2,15 +2,6 @@ import type { Request, Response } from 'express';
 import { listCollection, addItem, updateItem, deleteItem } from './collection.service.js';
 import { paginationSchema } from '../../utils/pagination.js';
 
-type CollectionItemRow = Awaited<ReturnType<typeof listCollection>>['data'][number];
-
-export function toCollectionItemResponse(item: CollectionItemRow) {
-  return {
-    ...item,
-    card: { ...item.card, marketPrice: item.card.marketPrice?.toNumber() ?? null },
-  };
-}
-
 export async function listCollectionCtrl(req: Request, res: Response) {
   try {
     if (!req.user) {
@@ -26,7 +17,13 @@ export async function listCollectionCtrl(req: Request, res: Response) {
     }
 
     const result = await listCollection(req.user.sub, pagination.data.page, pagination.data.limit);
-    res.json({ ...result, data: result.data.map(toCollectionItemResponse) });
+    res.json({
+      ...result,
+      data: result.data.map((item) => ({
+        ...item,
+        card: { ...item.card, marketPrice: item.card.marketPrice?.toNumber() ?? null },
+      })),
+    });
   } catch (error: any) {
     res.status(500).json({ message: error.message });
   }
@@ -39,7 +36,10 @@ export async function addItemCtrl(req: Request, res: Response) {
     }
 
     const item = await addItem(req.user.sub, req.body);
-    res.status(201).json(toCollectionItemResponse(item));
+    res.status(201).json({
+      ...item,
+      card: { ...item.card, marketPrice: item.card.marketPrice?.toNumber() ?? null },
+    });
   } catch (error: any) {
     if (error.code === 'P2003') {
       return res.status(400).json({ message: 'La carta no existe' });
@@ -64,7 +64,10 @@ export async function updateItemCtrl(req: Request, res: Response) {
       return res.status(404).json({ message: 'Carta no encontrada en tu colección' });
     }
 
-    res.json(toCollectionItemResponse(item));
+    res.json({
+      ...item,
+      card: { ...item.card, marketPrice: item.card.marketPrice?.toNumber() ?? null },
+    });
   } catch (error: any) {
     if (error.code === 'P2002') {
       return res.status(409).json({ message: 'Ya tienes esa carta en ese estado' });

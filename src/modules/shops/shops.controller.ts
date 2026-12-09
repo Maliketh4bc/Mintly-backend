@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
-import { findShopByUserId, updateShopByUserId, createMyOffer, updateMyOffer, deleteMyOffer } from './shops.service.js';
+import { findShopByUserId, updateShopByUserId, listMyOffers, createMyOffer, updateMyOffer, deleteMyOffer } from './shops.service.js';
+import { paginationSchema } from '../../utils/pagination.js';
 
 export async function getMyShopCtrl(req: Request, res: Response) {
   try {
@@ -30,6 +31,35 @@ export async function updateMyShopCtrl(req: Request, res: Response) {
     if (error.code === 'P2025') {
       return res.status(404).json({ message: 'Esta cuenta no tiene ninguna tienda asociada' });
     }
+    res.status(500).json({ message: error.message });
+  }
+}
+
+export async function listMyOffersCtrl(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
+
+    const pagination = paginationSchema.safeParse({
+      page: Number(req.query.page ?? 1),
+      limit: Number(req.query.limit ?? 20),
+    });
+    if (!pagination.success) {
+      return res.status(400).json({ errors: pagination.error.flatten() });
+    }
+
+    const result = await listMyOffers(req.user.sub, pagination.data.page, pagination.data.limit);
+    res.json({
+      ...result,
+      data: result.data.map((offer) => ({
+        ...offer,
+        price: offer.price.toNumber(),
+        reservedUnits: 0,
+        card: { ...offer.card, marketPrice: offer.card.marketPrice?.toNumber() ?? null },
+      })),
+    });
+  } catch (error: any) {
     res.status(500).json({ message: error.message });
   }
 }

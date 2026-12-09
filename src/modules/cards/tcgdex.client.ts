@@ -20,6 +20,12 @@ export interface TcgdexCard {
   image?: string;
   rarity?: string;
   set: { id: string; name: string };
+  pricing?: {
+    cardmarket?: {
+      updated?: string;
+      trend?: number | null;
+    } | null;
+  };
 }
 
 async function getJson<T>(path: string): Promise<T> {

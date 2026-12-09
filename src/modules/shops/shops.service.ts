@@ -1,5 +1,7 @@
 import { prisma } from '../../config/db.js';
 import type { UpdateShopInput } from './shops.schema.js';
+import type { CardCondition } from '@prisma/client';
+import { cardSelect } from '../cards/cards.service.js';
 
 export const shopSelect = {
   id: true,
@@ -25,4 +27,62 @@ export async function updateShopByUserId(userId: number, data: UpdateShopInput) 
     data,
     select: shopSelect,
   });
+}
+
+export const shopOfferSelect = {
+  id: true,
+  price: true,
+  condition: true,
+  stock: true,
+  active: true,
+  createdAt: true,
+  updatedAt: true,
+  card: { select: cardSelect },
+};
+
+export async function createMyOffer(userId: number, data: { cardId: number; price: number; condition: CardCondition; stock: number }) {
+  const shop = await prisma.shop.findUnique({
+    where: { userId },
+  });
+
+  if (!shop) {
+    return null;
+  }
+
+  return prisma.offer.create({
+    data: { shopId: shop.id, cardId: data.cardId, price: data.price, condition: data.condition, stock: data.stock },
+    select: shopOfferSelect,
+  });
+}
+
+export async function updateMyOffer(userId: number, offerId: number, data: { price?: number; condition?: CardCondition; stock?: number; active?: boolean }) {
+  const offer = await prisma.offer.findFirst({
+    where: { id: offerId, shop: { userId } },
+  });
+
+  if (!offer) {
+    return null;
+  }
+
+  return prisma.offer.update({
+    where: { id: offerId },
+    data,
+    select: shopOfferSelect,
+  });
+}
+
+export async function deleteMyOffer(userId: number, offerId: number) {
+  const offer = await prisma.offer.findFirst({
+    where: { id: offerId, shop: { userId } },
+  });
+
+  if (!offer) {
+    return false;
+  }
+
+  await prisma.offer.delete({
+    where: { id: offerId },
+  });
+
+  return true;
 }

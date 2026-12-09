@@ -40,6 +40,25 @@ npx prisma migrate dev --name descripcion_del_cambio
 
 La migración `0_init` se marcó como ya aplicada en Supabase, porque las tablas se crearon antes de usar migraciones.
 
+### Datos de demo
+
+Para cargar datos de prueba (tres tiendas de Málaga con sus ofertas, 14 cartas de Darkness Ablaze con su precio de Cardmarket y un usuario de demo con su colección):
+
+```bash
+npx prisma db seed
+```
+
+El seed está en `prisma/seed.ts`. Trae las cartas de TCGdex, así que necesita conexión a internet. Se puede ejecutar varias veces sin duplicar datos.
+
+| Cuenta | Email | Rol |
+|---|---|---|
+| Usuario de demo | `demo@mintly.test` | CLIENT |
+| Cartas Larios | `larios@mintly.test` | SHOP |
+| Teatinos TCG | `teatinos@mintly.test` | SHOP |
+| La Guarida de El Palo | `elpalo@mintly.test` | SHOP |
+
+Todas tienen la contraseña `mintly-demo-2026` (está en `src/config/demo.ts`).
+
 ## Versiones
 
 | Herramienta | Versión |

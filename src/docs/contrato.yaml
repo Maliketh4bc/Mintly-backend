@@ -18,42 +18,6 @@ paths:
         400:
           $ref: '#/components/responses/ValidationFailed'
 
-  /api/shops:
-    get:
-      summary: '[Planificada H7 · MNT-184] Lista las tiendas activas, pública'
-      tags: [Shops]
-      parameters:
-        - $ref: '#/components/parameters/PageParam'
-        - $ref: '#/components/parameters/LimitParam'
-      responses:
-        200:
-          description: Una página de tiendas
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ShopsPage'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-
-  /api/shops/{id}:
-    get:
-      summary: '[Planificada H7 · MNT-184] Una tienda por su id, pública'
-      description: Sus ofertas se piden aparte, paginadas, con GET /api/offers?shopId={id}.
-      tags: [Shops]
-      parameters:
-        - $ref: '#/components/parameters/IdParam'
-      responses:
-        200:
-          description: La tienda
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublicShop'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-        404:
-          $ref: '#/components/responses/NotFound'
-
   /api/shops/me/offers:
     get:
       summary: '[Planificada H7 · MNT-251] Ofertas de la tienda de la sesión'

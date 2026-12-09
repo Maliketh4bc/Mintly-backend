@@ -2,8 +2,8 @@ import { Router } from 'express';
 import { auth } from '../../middleware/auth.js';
 import { requireShop } from '../../middleware/role.js';
 import { validate } from '../../middleware/validate.js';
-import { updateShopSchema } from './shops.schema.js';
-import { getMyShopCtrl, updateMyShopCtrl } from './shops.controller.js';
+import { updateShopSchema, createOfferSchema, updateOfferSchema } from './shops.schema.js';
+import { getMyShopCtrl, updateMyShopCtrl, createMyOfferCtrl, updateMyOfferCtrl, deleteMyOfferCtrl } from './shops.controller.js';
 
 const router = Router();
 
@@ -65,5 +65,8 @@ const router = Router();
  */
 router.get('/me', auth, requireShop, getMyShopCtrl);
 router.patch('/me', auth, requireShop, validate(updateShopSchema), updateMyShopCtrl);
+router.post('/me/offers', auth, requireShop, validate(createOfferSchema), createMyOfferCtrl);
+router.patch('/me/offers/:id', auth, requireShop, validate(updateOfferSchema), updateMyOfferCtrl);
+router.delete('/me/offers/:id', auth, requireShop, deleteMyOfferCtrl);
 
 export default router;

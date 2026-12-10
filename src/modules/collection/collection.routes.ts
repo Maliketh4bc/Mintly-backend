@@ -2,9 +2,33 @@ import { Router } from 'express';
 import { auth } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { addItemSchema, updateItemSchema } from './collection.schema.js';
-import { listCollectionCtrl, addItemCtrl, updateItemCtrl, deleteItemCtrl } from './collection.controller.js';
+import { listCollectionCtrl, listDemoCollectionCtrl, addItemCtrl, updateItemCtrl, deleteItemCtrl } from './collection.controller.js';
 
 const router = Router();
+
+/**
+ * @swagger
+ * /api/collection/demo:
+ *   get:
+ *     summary: Colección del usuario de demo, pública
+ *     description: Para el inicio de la web pública. Mismo formato que GET /api/collection, sin token.
+ *     tags: [Collection]
+ *     parameters:
+ *       - $ref: '#/components/parameters/PageParam'
+ *       - $ref: '#/components/parameters/LimitParam'
+ *     responses:
+ *       200:
+ *         description: Una página de la colección de demo
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/CollectionPage'
+ *       400:
+ *         $ref: '#/components/responses/ValidationFailed'
+ *       404:
+ *         $ref: '#/components/responses/NotFound'
+ */
+router.get('/demo', listDemoCollectionCtrl);
 
 /**
  * @swagger

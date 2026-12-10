@@ -2,6 +2,7 @@ import { prisma } from '../../config/db.js';
 import { cardSelect } from '../cards/cards.service.js';
 import type { CardCondition } from '@prisma/client';
 import { getSkipTake, buildPage } from '../../utils/pagination.js';
+import { DEMO_USER_EMAIL } from '../../config/demo.js';
 
 
 export const collectionItemSelect = {
@@ -29,6 +30,17 @@ export async function listCollection(userId: number, page: number, limit: number
   return buildPage(items, total, page, limit);
 }
 
+export async function listDemoCollection(page: number, limit: number) {
+  const demoUser = await prisma.user.findUnique({
+    where: { email: DEMO_USER_EMAIL },
+  });
+
+  if (!demoUser) {
+    return null;
+  }
+
+  return listCollection(demoUser.id, page, limit);
+}
 
 export async function addItem(userId: number, data: { cardId: number; quantity: number; condition: CardCondition }) {
   const existing = await prisma.collectionItem.findFirst({

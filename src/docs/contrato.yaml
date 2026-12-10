@@ -1,23 +1,5 @@
 
 paths:
-  /api/collection/demo:
-    get:
-      summary: '[Planificada H7 · MNT-276] Colección del usuario de demo, pública'
-      description: Para el inicio de la web pública. Mismo formato que GET /api/collection, sin token.
-      tags: [Collection]
-      parameters:
-        - $ref: '#/components/parameters/PageParam'
-        - $ref: '#/components/parameters/LimitParam'
-      responses:
-        200:
-          description: Una página de la colección de demo
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CollectionPage'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-
   /api/shops:
     get:
       summary: '[Planificada H7 · MNT-184] Lista las tiendas activas, pública'

@@ -1,4 +1,3 @@
-
 paths:
   /api/shops/me/offers:
     get:
@@ -100,93 +99,6 @@ paths:
           $ref: '#/components/responses/NotFound'
         409:
           description: La oferta tiene reservas. Hay que desactivarla en vez de borrarla
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-
-  /api/reservations:
-    post:
-      summary: '[Planificada H8 · MNT-257] Reserva una o varias ofertas'
-      description: Crea una reserva por oferta, cada una con su código. O se crean todas o ninguna.
-      tags: [Reservations]
-      security:
-        - bearerAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/CreateReservationInput'
-      responses:
-        201:
-          description: Reservas creadas, con su código
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/Reservation'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-        401:
-          $ref: '#/components/responses/Unauthorized'
-        404:
-          $ref: '#/components/responses/NotFound'
-        409:
-          description: Alguna oferta no tiene unidades disponibles
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Error'
-    get:
-      summary: '[Planificada H8 · MNT-257] Reservas del usuario de la sesión'
-      tags: [Reservations]
-      security:
-        - bearerAuth: []
-      parameters:
-        - name: status
-          in: query
-          required: false
-          schema:
-            $ref: '#/components/schemas/ReservationStatus'
-        - $ref: '#/components/parameters/PageParam'
-        - $ref: '#/components/parameters/LimitParam'
-      responses:
-        200:
-          description: Una página de sus reservas, las más recientes primero
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ReservationsPage'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-        401:
-          $ref: '#/components/responses/Unauthorized'
-
-  /api/reservations/{id}/cancel:
-    post:
-      summary: '[Planificada H8 · MNT-257] Cancela una reserva activa del usuario de la sesión'
-      tags: [Reservations]
-      security:
-        - bearerAuth: []
-      parameters:
-        - $ref: '#/components/parameters/IdParam'
-      responses:
-        200:
-          description: Reserva cancelada
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Reservation'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-        401:
-          $ref: '#/components/responses/Unauthorized'
-        404:
-          $ref: '#/components/responses/NotFound'
-        409:
-          description: La reserva ya no está activa (recogida, cancelada o caducada)
           content:
             application/json:
               schema:

@@ -1,16 +1,10 @@
+import { reservedUnitsCount } from '../reservations/reservations.service.js';
 import { prisma } from '../../config/db.js';
 import { cardSelect } from '../cards/cards.service.js';
 import { getSkipTake, buildPage } from '../../utils/pagination.js';
+import { publicShopSelect } from './offers.select.js';
 
-export const publicShopSelect = {
-  id: true,
-  name: true,
-  city: true,
-  address: true,
-  phone: true,
-  openingHours: true,
-  website: true,
-};
+export { publicShopSelect };
 
 export const offerSelect = {
   id: true,
@@ -32,7 +26,7 @@ export async function listOffers(filters: { q?: string; cardId?: number; shopId?
       shopId: filters.shopId,
       card: filters.q ? { name: { contains: filters.q, mode: 'insensitive' } } : undefined,
     },
-    select: offerSelect,
+    select: { ...offerSelect, ...reservedUnitsCount() },
     orderBy: { createdAt: 'desc' },
     skip,
     take,
@@ -54,6 +48,6 @@ export async function listOffers(filters: { q?: string; cardId?: number; shopId?
 export async function findOfferById(id: number) {
   return prisma.offer.findFirst({
     where: { id, active: true, shop: { active: true } },
-    select: offerSelect,
+    select: { ...offerSelect, ...reservedUnitsCount() },
   });
 }

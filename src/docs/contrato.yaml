@@ -99,7 +99,7 @@ paths:
         404:
           $ref: '#/components/responses/NotFound'
         409:
-          description: La oferta tiene reservas activas
+          description: La oferta tiene reservas. Hay que desactivarla en vez de borrarla
           content:
             application/json:
               schema:

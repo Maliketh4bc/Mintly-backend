@@ -11,6 +11,7 @@ import shopsRoutes from './modules/shops/shops.routes.js';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
 import offersRoutes from './modules/offers/offers.routes.js';
+import reservationsRoutes from './modules/reservations/reservations.routes.js';
 
 const app = express();
 
@@ -32,5 +33,6 @@ app.use('/api/offers', offersRoutes);
 
 
 app.use(errorHandler);
+app.use('/api/reservations', reservationsRoutes);
 
 export default app;

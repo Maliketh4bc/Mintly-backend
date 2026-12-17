@@ -1,3 +1,4 @@
+import { reservedUnitsCount } from '../reservations/reservations.service.js';
 import { prisma } from '../../config/db.js';
 import type { UpdateShopInput } from './shops.schema.js';
 import { publicShopSelect } from '../offers/offers.service.js';
@@ -72,7 +73,7 @@ export async function listMyOffers(userId: number, page: number, limit: number) 
 
   const offers = await prisma.offer.findMany({
     where,
-    select: shopOfferSelect,
+    select: { ...shopOfferSelect, ...reservedUnitsCount() },
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
     skip,
     take,
@@ -110,22 +111,27 @@ export async function updateMyOffer(userId: number, offerId: number, data: { pri
   return prisma.offer.update({
     where: { id: offerId },
     data,
-    select: shopOfferSelect,
+    select: { ...shopOfferSelect, ...reservedUnitsCount() },
   });
 }
 
 export async function deleteMyOffer(userId: number, offerId: number) {
-  const offer = await prisma.offer.findFirst({
-    where: { id: offerId, shop: { userId } },
-  });
+  const where = { id: offerId, shop: { userId } };
 
-  if (!offer) {
-    return false;
+  try {
+    const deleted = await prisma.offer.deleteMany({
+      where: { ...where, reservations: { none: {} } },
+    });
+    if (deleted.count) {
+      return 'deleted';
+    }
+  } catch (error: any) {
+    // Puede entrar una reserva mientras se intenta borrar la oferta.
+    if (error.code !== 'P2003') {
+      throw error;
+    }
   }
 
-  await prisma.offer.delete({
-    where: { id: offerId },
-  });
-
-  return true;
+  const offer = await prisma.offer.findFirst({ where, select: { id: true } });
+  return offer ? 'reserved' : 'missing';
 }

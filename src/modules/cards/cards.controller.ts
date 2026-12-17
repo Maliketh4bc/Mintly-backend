@@ -18,7 +18,7 @@ export async function listCardsCtrl(req: Request, res: Response) {
             return res.status(400).json({ errors: pagination.error.flatten() });
         }
 
-        const result = await listCards(parsed.data.q, pagination.data.page, pagination.data.limit);
+        const result = await listCards(parsed.data, pagination.data.page, pagination.data.limit);
         res.json({
             ...result,
             data: result.data.map((card) => ({ ...card, marketPrice: card.marketPrice?.toNumber() ?? null })),

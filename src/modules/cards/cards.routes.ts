@@ -7,13 +7,20 @@ const router = Router();
  * @swagger
  * /api/cards:
  *   get:
- *     summary: Lista el catálogo de cartas por nombre, con búsqueda y paginado
+ *     summary: Lista el catálogo de cartas por nombre, con búsqueda por nombre o por número y paginado
  *     tags: [Cards]
  *     parameters:
  *       - name: q
  *         in: query
  *         required: false
  *         description: Busca por el nombre de la carta (contiene, sin distinguir mayúsculas)
+ *         schema:
+ *           type: string
+ *           minLength: 1
+ *       - name: number
+ *         in: query
+ *         required: false
+ *         description: Busca por el número de la carta en su expansión. Admite 20, 020 o 020/189, sin tener en cuenta los ceros a la izquierda
  *         schema:
  *           type: string
  *           minLength: 1

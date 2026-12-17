@@ -37,6 +37,13 @@ enum Role {
   SHOP
 }
 
+// Estado guardado de una reserva. Caducada no se guarda: se calcula al consultar
+enum ReservationStatus {
+  ACTIVE
+  PICKED_UP
+  CANCELLED
+}
+
 // ─────────────────────────────────────────────
 // Cuenta
 // ─────────────────────────────────────────────
@@ -50,11 +57,12 @@ model User {
   role         Role     @default(CLIENT)
   createdAt    DateTime @default(now())
 
-  collection  CollectionItem[]
-  shop        Shop?
-  matchesAsP1 Match[]          @relation("Player1")
-  matchesAsP2 Match[]          @relation("Player2")
-  matchesWon  Match[]          @relation("Winner")
+  collection   CollectionItem[]
+  shop         Shop?
+  reservations Reservation[]
+  matchesAsP1  Match[]          @relation("Player1")
+  matchesAsP2  Match[]          @relation("Player2")
+  matchesWon   Match[]          @relation("Winner")
 }
 
 // ─────────────────────────────────────────────
@@ -130,11 +138,29 @@ model Offer {
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
-  shop Shop @relation(fields: [shopId], references: [id], onDelete: Cascade)
-  card Card @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  shop         Shop          @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  card         Card          @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  reservations Reservation[]
 
   @@index([cardId])
   @@index([shopId])
+}
+
+// Reserva de una unidad de una oferta, que el cliente recoge en la tienda con su código
+model Reservation {
+  id         Int               @id @default(autoincrement())
+  code       String            @unique
+  userId     Int
+  offerId    Int
+  status     ReservationStatus @default(ACTIVE)
+  createdAt  DateTime          @default(now())
+  pickedUpAt DateTime?
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  offer Offer @relation(fields: [offerId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([offerId])
 }
 
 // ─────────────────────────────────────────────

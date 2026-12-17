@@ -3,7 +3,7 @@
 
 import 'dotenv/config';
 import bcrypt from 'bcrypt';
-import type { CardCondition } from '@prisma/client';
+import type { CardCondition, ReservationStatus } from '@prisma/client';
 import { prisma } from '../src/config/db.js';
 import { env } from '../src/config/env.js';
 import { DEMO_USER_EMAIL, DEMO_PASSWORD } from '../src/config/demo.js';
@@ -102,6 +102,22 @@ const DEMO_COLLECTION: { externalId: string; condition: CardCondition; quantity:
   { externalId: 'swsh3-81', condition: 'PLAYED', quantity: 3 },
 ];
 
+// Reservas del usuario de demo, una de cada estado. hoursAgo es cuándo se hizo:
+// la de 72 horas está activa pero ya ha caducado, así que la API la enseña como EXPIRED
+const DEMO_RESERVATIONS: {
+  code: string;
+  shopName: string;
+  externalId: string;
+  condition: CardCondition;
+  status: ReservationStatus;
+  hoursAgo: number;
+}[] = [
+  { code: 'MNT-DEMA', shopName: 'Cartas Larios', externalId: 'swsh3-20', condition: 'NEAR_MINT', status: 'ACTIVE', hoursAgo: 2 },
+  { code: 'MNT-DEMB', shopName: 'Teatinos TCG', externalId: 'swsh3-192', condition: 'NEAR_MINT', status: 'ACTIVE', hoursAgo: 72 },
+  { code: 'MNT-DEMC', shopName: 'La Guarida de El Palo', externalId: 'swsh3-105', condition: 'NEAR_MINT', status: 'PICKED_UP', hoursAgo: 30 },
+  { code: 'MNT-DEMD', shopName: 'Cartas Larios', externalId: 'swsh3-69', condition: 'EXCELLENT', status: 'CANCELLED', hoursAgo: 20 },
+];
+
 // ─────────────────────────────────────────────
 // Ejecución
 // ─────────────────────────────────────────────
@@ -197,6 +213,37 @@ try {
     });
   }
   console.log(`  ${DEMO_USER_EMAIL}: ${DEMO_COLLECTION.length} cartas en la colección`);
+
+  // 4. Reservas del usuario de demo
+  console.log('Reservas de demo...');
+  for (const demoReservation of DEMO_RESERVATIONS) {
+    const offer = await prisma.offer.findFirstOrThrow({
+      where: {
+        shop: { name: demoReservation.shopName },
+        card: { externalId: demoReservation.externalId },
+        condition: demoReservation.condition,
+      },
+    });
+
+    // La fecha se calcula cada vez, así la activa vuelve a tener 2 horas al relanzar el seed
+    const createdAt = new Date(Date.now() - demoReservation.hoursAgo * 60 * 60 * 1000);
+    const pickedUpAt = demoReservation.status === 'PICKED_UP' ? new Date(createdAt.getTime() + 3 * 60 * 60 * 1000) : null;
+
+    const data = {
+      userId: demoUser.id,
+      offerId: offer.id,
+      status: demoReservation.status,
+      createdAt,
+      pickedUpAt,
+    };
+
+    await prisma.reservation.upsert({
+      where: { code: demoReservation.code },
+      update: data,
+      create: { ...data, code: demoReservation.code },
+    });
+  }
+  console.log(`  ${DEMO_RESERVATIONS.length} reservas`);
 
   console.log('Seed terminado');
 } catch (err) {

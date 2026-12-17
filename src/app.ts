@@ -10,7 +10,7 @@ import collectionRoutes from './modules/collection/collection.routes.js';
 import shopsRoutes from './modules/shops/shops.routes.js';
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
-
+import offersRoutes from './modules/offers/offers.routes.js';
 
 const app = express();
 
@@ -28,6 +28,7 @@ app.use('/api/users', usersRoutes);
 app.use('/api/cards', cardsRoutes);
 app.use('/api/collection', collectionRoutes);
 app.use('/api/shops', shopsRoutes);
+app.use('/api/offers', offersRoutes);
 
 
 app.use(errorHandler);

@@ -1,98 +1,8 @@
 
 paths:
-  /api/shops:
-    get:
-      summary: '[Planificada H7 · MNT-184] Lista las tiendas activas, pública'
-      tags: [Shops]
-      parameters:
-        - $ref: '#/components/parameters/PageParam'
-        - $ref: '#/components/parameters/LimitParam'
-      responses:
-        200:
-          description: Una página de tiendas
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ShopsPage'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-
-  /api/shops/{id}:
-    get:
-      summary: '[Planificada H7 · MNT-184] Una tienda por su id, pública'
-      description: Sus ofertas se piden aparte, paginadas, con GET /api/offers?shopId={id}.
-      tags: [Shops]
-      parameters:
-        - $ref: '#/components/parameters/IdParam'
-      responses:
-        200:
-          description: La tienda
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/PublicShop'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-        404:
-          $ref: '#/components/responses/NotFound'
-
-  /api/offers:
-    get:
-      summary: '[Planificada H7 · MNT-62] Lista las ofertas activas con su carta y su tienda, pública'
-      tags: [Offers]
-      parameters:
-        - name: q
-          in: query
-          required: false
-          description: Busca por el nombre de la carta
-          schema:
-            type: string
-            minLength: 1
-        - name: cardId
-          in: query
-          required: false
-          description: Solo las ofertas de esa carta (detalle de carta)
-          schema:
-            type: integer
-        - name: shopId
-          in: query
-          required: false
-          description: Solo las ofertas de esa tienda (detalle de tienda)
-          schema:
-            type: integer
-        - $ref: '#/components/parameters/PageParam'
-        - $ref: '#/components/parameters/LimitParam'
-      responses:
-        200:
-          description: Una página de ofertas
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/OffersPage'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-
-  /api/offers/{id}:
-    get:
-      summary: '[Planificada H7 · MNT-62] Una oferta por su id, pública'
-      tags: [Offers]
-      parameters:
-        - $ref: '#/components/parameters/IdParam'
-      responses:
-        200:
-          description: La oferta
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Offer'
-        400:
-          $ref: '#/components/responses/ValidationFailed'
-        404:
-          $ref: '#/components/responses/NotFound'
-
   /api/shops/me/offers:
     get:
-      summary: '[Planificada H7 · MNT-251] Ofertas de la tienda de la sesión'
+      summary: Ofertas de la tienda de la sesión
       tags: [Offers]
       security:
         - bearerAuth: []
@@ -113,7 +23,7 @@ paths:
         403:
           $ref: '#/components/responses/Forbidden'
     post:
-      summary: '[Planificada H7 · MNT-252] Crea una oferta en la tienda de la sesión'
+      summary: Crea una oferta en la tienda de la sesión
       tags: [Offers]
       security:
         - bearerAuth: []
@@ -141,7 +51,7 @@ paths:
     parameters:
       - $ref: '#/components/parameters/IdParam'
     patch:
-      summary: '[Planificada H7 · MNT-252] Edita una oferta de la tienda de la sesión'
+      summary: 'Edita una oferta de la tienda de la sesión'
       tags: [Offers]
       security:
         - bearerAuth: []
@@ -173,7 +83,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
     delete:
-      summary: '[Planificada H7 · MNT-252] Borra una oferta de la tienda de la sesión'
+      summary: 'Borra una oferta de la tienda de la sesión'
       tags: [Offers]
       security:
         - bearerAuth: []

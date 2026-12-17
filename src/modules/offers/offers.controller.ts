@@ -29,7 +29,7 @@ export async function listOffersCtrl(req: Request, res: Response) {
         id: offer.id,
         price: offer.price.toNumber(),
         condition: offer.condition,
-        availableStock: offer.stock,
+        availableStock: Math.max(offer.stock - offer._count.reservations, 0),
         card: { ...offer.card, marketPrice: offer.card.marketPrice?.toNumber() ?? null },
         shop: offer.shop,
       })),
@@ -55,7 +55,7 @@ export async function getOfferCtrl(req: Request, res: Response) {
       id: offer.id,
       price: offer.price.toNumber(),
       condition: offer.condition,
-      availableStock: offer.stock,
+      availableStock: Math.max(offer.stock - offer._count.reservations, 0),
       card: { ...offer.card, marketPrice: offer.card.marketPrice?.toNumber() ?? null },
       shop: offer.shop,
     });

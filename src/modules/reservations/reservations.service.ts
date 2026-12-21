@@ -3,22 +3,20 @@ import type { Prisma, ReservationStatus } from '@prisma/client';
 import { cardSelect } from '../cards/cards.service.js';
 import { publicShopSelect } from '../offers/offers.select.js';
 import type { ApiReservationStatus } from './reservations.schema.js';
+import { prisma } from '../../config/db.js';
+import { getSkipTake, buildPage } from '../../utils/pagination.js';
 
-// Horas que tiene el cliente para recoger una reserva
 export const RESERVATION_HOURS = 48;
 const RESERVATION_MS = RESERVATION_HOURS * 60 * 60 * 1000;
 
-// Las reservas activas creadas antes de este momento ya han caducado
 export function expiryCutoff() {
   return new Date(Date.now() - RESERVATION_MS);
 }
 
-// Reservas que ocupan una unidad: activas y con menos de 48 horas
 export function activeReservationWhere(): Prisma.ReservationWhereInput {
   return { status: 'ACTIVE', createdAt: { gt: expiryCutoff() } };
 }
 
-// Filtro por el estado que pide la API, con EXPIRED calculado por fecha
 export function statusWhere(status: ApiReservationStatus): Prisma.ReservationWhereInput {
   if (status === 'ACTIVE') {
     return activeReservationWhere();
@@ -29,7 +27,6 @@ export function statusWhere(status: ApiReservationStatus): Prisma.ReservationWhe
   return { status };
 }
 
-// Añade a una reserva su fecha de caducidad y cambia ACTIVE por EXPIRED si ya han pasado las 48 horas
 export function withExpiry<T extends { status: ReservationStatus; createdAt: Date }>(reservation: T) {
   const expiresAt = new Date(reservation.createdAt.getTime() + RESERVATION_MS);
   const expired = reservation.status === 'ACTIVE' && expiresAt <= new Date();
@@ -42,15 +39,12 @@ export function withExpiry<T extends { status: ReservationStatus; createdAt: Dat
   };
 }
 
-// Para pedir junto a una oferta cuántas unidades tiene reservadas ahora mismo
 export function reservedUnitsCount() {
   return {
     _count: { select: { reservations: { where: activeReservationWhere() } } },
   };
 }
 
-// Código que el cliente enseña en la tienda, del tipo MNT-K5N3.
-// Sin 0, O, 1 ni I, para que no se confundan al leerlo en voz alta
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 export function generateReservationCode() {
@@ -61,7 +55,6 @@ export function generateReservationCode() {
   return code;
 }
 
-// Lo que devuelve la API de cada reserva
 export const reservationSelect = {
   id: true,
   code: true,
@@ -78,3 +71,73 @@ export const reservationSelect = {
     },
   },
 };
+
+export async function checkOffersAvailable(offerIds: number[]) {
+  for (const offerId of offerIds) {
+    const offer = await prisma.offer.findFirst({
+      where: { id: offerId, active: true, shop: { active: true } },
+      select: { stock: true, ...reservedUnitsCount() },
+    });
+
+    if (!offer) {
+      return 'NOT_FOUND';
+    }
+
+    const wanted = offerIds.filter((id) => id === offerId).length;
+    if (offer.stock - offer._count.reservations < wanted) {
+      return 'NO_STOCK';
+    }
+  }
+
+  return 'OK';
+}
+
+export async function createReservations(userId: number, offerIds: number[]) {
+  const reservations = [];
+
+  for (const offerId of offerIds) {
+    let code = generateReservationCode();
+    while (await prisma.reservation.findUnique({ where: { code } })) {
+      code = generateReservationCode();
+    }
+
+    const reservation = await prisma.reservation.create({
+      data: { code, userId, offerId },
+      select: reservationSelect,
+    });
+    reservations.push(reservation);
+  }
+
+  return reservations;
+}
+
+export async function listMyReservations(userId: number, status: ApiReservationStatus | undefined, page: number, limit: number) {
+  const { skip, take } = getSkipTake(page, limit);
+  const where: Prisma.ReservationWhereInput = status ? { userId, ...statusWhere(status) } : { userId };
+
+  const reservations = await prisma.reservation.findMany({
+    where,
+    select: reservationSelect,
+    orderBy: { createdAt: 'desc' },
+    skip,
+    take,
+  });
+
+  const total = await prisma.reservation.count({ where });
+
+  return buildPage(reservations, total, page, limit);
+}
+
+export async function findMyReservation(id: number, userId: number) {
+  return prisma.reservation.findFirst({
+    where: { id, userId },
+  });
+}
+
+export async function cancelReservation(id: number) {
+  return prisma.reservation.update({
+    where: { id },
+    data: { status: 'CANCELLED' },
+    select: reservationSelect,
+  });
+}

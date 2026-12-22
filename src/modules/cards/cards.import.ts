@@ -11,6 +11,8 @@ export function toCardData(card: TcgdexCard) {
     number: String(card.localId),
     rarity: card.rarity ?? null,
     imageUrl: card.image ? `${card.image}/high.png` : null,
+    marketPrice: card.pricing?.cardmarket?.trend ?? null,
+    priceUpdatedAt: card.pricing?.cardmarket?.updated ? new Date(card.pricing.cardmarket.updated) : null,
   };
 }
 

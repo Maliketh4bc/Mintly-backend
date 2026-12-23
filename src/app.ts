@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
 import { errorHandler } from './middleware/error.js';
+import { env } from './config/env.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import cardsRoutes from './modules/cards/cards.routes.js';
@@ -17,7 +18,7 @@ import shopReservationsRoutes from './modules/reservations/shop-reservations.rou
 const app = express();
 
 app.use(helmet());
-app.use(cors());
+app.use(cors({ origin: env.CORS_ORIGINS === '*' ? '*' : env.CORS_ORIGINS.split(',') }));
 app.use(express.json());
 app.use(morgan('dev'));
 

@@ -1,6 +1,20 @@
 import swaggerJsdoc from 'swagger-jsdoc';
 import { env } from './env.js';
 
+const servers = [
+  {
+    url: `http://localhost:${env.PORT}`,
+    description: 'Servidor de desarrollo',
+  },
+];
+
+if (env.PUBLIC_URL) {
+  servers.unshift({
+    url: env.PUBLIC_URL,
+    description: 'Servidor publicado',
+  });
+}
+
 const options: swaggerJsdoc.Options = {
   definition: {
     openapi: '3.0.0',
@@ -9,12 +23,7 @@ const options: swaggerJsdoc.Options = {
       version: '1.0.0',
       description: 'API REST de Mintly con autenticación JWT y validación con Zod',
     },
-    servers: [
-      {
-        url: `http://localhost:${env.PORT}`,
-        description: 'Servidor de desarrollo',
-      },
-    ],
+    servers,
     components: {
       securitySchemes: {
         bearerAuth: {

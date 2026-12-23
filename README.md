@@ -20,6 +20,22 @@ Al arrancar, el contenedor aplica las migraciones pendientes con `npx prisma mig
 
 Variables de entorno en Render: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `BCRYPT_SALT_ROUNDS`, `CORS_ORIGINS` y `PUBLIC_URL`. `PORT` lo pone Render.
 
+## Instalación y arranque
+
+```bash
+npm install
+cp .env.example .env
+npm run dev
+```
+
+La API arranca en `http://localhost:3000`. Para comprobar que funciona: `http://localhost:3000/health` devuelve `{"ok":true}`.
+
+| Script | Uso |
+|---|---|
+| `npm run dev` | Desarrollo, se reinicia al guardar |
+| `npm run build` | Compila a `dist/` |
+| `npm start` | Ejecuta la versión compilada |
+
 ## Base de datos
 
 La base de datos es PostgreSQL en Supabase y se gestiona con Prisma. El esquema está en `prisma/schema.prisma` y las migraciones, en `prisma/migrations`.

@@ -6,21 +6,19 @@ API REST de Mintly, aplicación para coleccionar cartas Pokémon. TFG de 2º DAM
 
 Node.js + TypeScript + Express. Base de datos PostgreSQL en Supabase (a partir del H7).
 
-## Instalación y arranque
+## Despliegue
 
-```bash
-npm install
-cp .env.example .env
-npm run dev
-```
+La API está publicada en Render, en el plan gratuito, con el `Dockerfile` del proyecto:
 
-La API arranca en `http://localhost:3000`. Para comprobar que funciona: `http://localhost:3000/health` devuelve `{"ok":true}`.
+- API: https://mintly-backend-4gqe.onrender.com
+- Swagger: https://mintly-backend-4gqe.onrender.com/api-docs
+- Comprobación: https://mintly-backend-4gqe.onrender.com/health
 
-| Script | Uso |
-|---|---|
-| `npm run dev` | Desarrollo, se reinicia al guardar |
-| `npm run build` | Compila a `dist/` |
-| `npm start` | Ejecuta la versión compilada |
+En el plan gratuito, el servidor se duerme tras 15 minutos sin peticiones y tarda alrededor de un minuto en despertar. Antes de una demostración, abrir `/health` un par de minutos antes.
+
+Al arrancar, el contenedor aplica las migraciones pendientes con `npx prisma migrate deploy` y después ejecuta `npm start`.
+
+Variables de entorno en Render: `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET`, `BCRYPT_SALT_ROUNDS`, `CORS_ORIGINS` y `PUBLIC_URL`. `PORT` lo pone Render.
 
 ## Base de datos
 

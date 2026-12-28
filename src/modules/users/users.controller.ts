@@ -71,6 +71,25 @@ export async function updateProfileCtrl(req: Request, res: Response) {
   }
 }
 
+export async function deleteMeCtrl(req: Request, res: Response) {
+  try {
+    if (!req.user) {
+      return res.status(401).json({ message: 'No autorizado' });
+    }
+
+    await deleteUser(req.user.sub);
+    res.status(204).send();
+  } catch (error: any) {
+    if (error.code === 'P2025') {
+      return res.status(404).json({ message: 'Usuario no encontrado' });
+    }
+    if (error.code === 'P2003') {
+      return res.status(409).json({ message: 'No se puede borrar una tienda con reservas en sus ofertas' });
+    }
+    res.status(500).json({ message: error.message });
+  }
+}
+
 export async function updateUserCtrl(req: Request, res: Response) {
   try {
     const id = Number(req.params.id);

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { auth } from '../../middleware/auth.js';
 import { validate } from '../../middleware/validate.js';
 import { updateUserSchema, changePasswordSchema, updateProfileSchema } from './users.schema.js';
-import { listUsersCtrl, getUserCtrl, meCtrl, updateUserCtrl, deleteUserCtrl, changePasswordCtrl, updateProfileCtrl } from './users.controller.js';
+import { listUsersCtrl, getUserCtrl, meCtrl, deleteMeCtrl, updateUserCtrl, deleteUserCtrl, changePasswordCtrl, updateProfileCtrl } from './users.controller.js';
 
 const router = Router();
 
@@ -78,9 +78,25 @@ router.get('/', auth, listUsersCtrl);
  *         description: No autorizado
  *       409:
  *         description: El email o el nombre de usuario ya están en uso
+ *   delete:
+ *     summary: Borra la cuenta del usuario del token
+ *     description: Su colección y sus reservas se borran en cascada.
+ *     tags: [Users]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       204:
+ *         description: Cuenta borrada
+ *       401:
+ *         description: No autorizado
+ *       404:
+ *         description: Usuario no encontrado
+ *       409:
+ *         description: La cuenta es de una tienda con reservas en sus ofertas
  */
 router.get('/me', auth, meCtrl);
 router.patch('/me', auth, validate(updateProfileSchema), updateProfileCtrl);
+router.delete('/me', auth, deleteMeCtrl);
 
 /**
  * @swagger

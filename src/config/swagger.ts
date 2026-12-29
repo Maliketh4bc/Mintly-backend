@@ -74,15 +74,6 @@ const options: swaggerJsdoc.Options = {
             newPassword: { type: 'string', minLength: 8 },
           },
         },
-        UsersPage: {
-          type: 'object',
-          properties: {
-            data: { type: 'array', items: { $ref: '#/components/schemas/User' } },
-            page: { type: 'integer' },
-            limit: { type: 'integer' },
-            total: { type: 'integer' },
-          },
-        },
         Error: {
           type: 'object',
           properties: {
